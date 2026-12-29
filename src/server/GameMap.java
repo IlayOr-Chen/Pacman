@@ -4,7 +4,8 @@ import utils.Index2D;
 
 public class GameMap {
     private int[][] map;
-    private int w,h;
+    private int w, h;
+    private boolean cyclic = true;
 
     public static final int EMPTY = 0;// free space
     public static final int BLUE = 1;  // wall
@@ -81,6 +82,24 @@ public class GameMap {
     }
 
     /**
+     * Returns whether cyclic edge wrap-around is enabled.
+     *
+     * @return true if cyclic mode is enabled, false otherwise
+     */
+    public boolean isCyclic() {
+        return cyclic;
+    }
+
+    /**
+     * Enables or disables cyclic edge wrap-around.
+     *
+     * @param cyclic true to wrap around edges, false to enforce boundaries
+     */
+    public void setCyclic(boolean cyclic) {
+        this.cyclic = cyclic;
+    }
+
+    /**
      * Computes the next position when stepping from a given position in a direction.
      *
      * @param p starting position
@@ -89,12 +108,14 @@ public class GameMap {
      */
     public Index2D step(Index2D p, int dir) {
         int x = p.getX(), y = p.getY();
-        if(dir==Game.UP) y++;
-        if(dir==Game.LEFT) x--;
-        if(dir==Game.DOWN) y--;
-        if(dir==Game.RIGHT) x++;
-        // wrap around if outside boundaries
-        return new Index2D((x+w)%w, (y+h)%h);
+        if (dir == Game.UP) y++;
+        if (dir == Game.LEFT) x--;
+        if (dir == Game.DOWN) y--;
+        if (dir == Game.RIGHT) x++;
+        if (cyclic) {
+            return new Index2D((x + w) % w, (y + h) % h);
+        }
+        return new Index2D(x, y);
     }
 
     /**

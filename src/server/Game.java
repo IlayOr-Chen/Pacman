@@ -6,13 +6,15 @@ import java.awt.*;
 
 public class Game implements PacmanGame {
 
+    private static final Index2D GHOST_RESPAWN = new Index2D(9, 10);
+
     private GameMap map;
     private Index2D pacman;
     private Ghost[] ghosts;
     private int status = INIT;
     private int score = 0;
 
-    private boolean cyclic;
+    private boolean cyclic = true;
     private String playerId;
 
 
@@ -77,44 +79,49 @@ public class Game implements PacmanGame {
      */
     @Override
     public void move(int dir) {
-        if(status != PLAY) return;
+        if (status != PLAY) return;
 
-        // calculate next PacMan position
+        // Calculate next Pac-Man position
         Index2D next = map.step(pacman, dir);
-        if(map.isFree(next)) pacman = next;
+        if (map.isFree(next)) pacman = next;
 
         int cell = map.get(pacman);
 
-        // eating a pink cell
-        if(cell == GameMap.PINK) {
+        // Eating a pink cell
+        if (cell == GameMap.PINK) {
             score++;
             map.set(pacman, GameMap.EMPTY);
         }
 
-        // eating a green cell – all ghosts become eatable for 7 seconds
-        if(cell == GameMap.GREEN) {
+        // Eating a green cell – all ghosts become eatable for 7 seconds
+        if (cell == GameMap.GREEN) {
             score += 5;
             long until = System.currentTimeMillis() + 7000;
-            // set each ghost eatable for 7 seconds
-            for(Ghost g : ghosts) g.setEatable(until);
+            for (Ghost g : ghosts) g.setEatable(until);
             map.set(pacman, GameMap.EMPTY);
         }
 
-        // move ghosts and check collisions with PacMan
-        for(Ghost g : ghosts) {
-            g.moveRandom(map);
+        // Move ghosts and check collisions (pre-move catches direct step-on and tile swaps)
+        for (Ghost g : ghosts) {
+            boolean collided = g.getPos2D().equals(pacman);
 
-            if(g.getPos2D().equals(pacman)) {
-                if(g.isEatable()) {
+            if (!collided) {
+                g.moveRandom(map);
+                collided = g.getPos2D().equals(pacman);
+            }
+
+            if (collided) {
+                if (g.isEatable()) {
                     score += 10;
-                    g.reset(new Index2D(10,10));
+                    g.reset(GHOST_RESPAWN);
                 } else {
                     status = LOSE;
+                    return;
                 }
             }
         }
 
-        // check if any pinks are left
+        // Check if any pinks are left
         checkPinksLeft();
     }
 
@@ -172,7 +179,11 @@ public class Game implements PacmanGame {
     public void init(String playerId, boolean cyclicMode){
         this.playerId = playerId;
         this.cyclic = cyclicMode;
+        this.map.setCyclic(cyclicMode);
     }
+
+    /** Returns whether cyclic mode is enabled */
+    public boolean isCyclic() { return cyclic; }
 
     /** Returns the player ID */
     public String getPlayerId() { return playerId; }

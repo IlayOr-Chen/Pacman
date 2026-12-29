@@ -5,6 +5,12 @@ import java.awt.*;
 
 public class GameGui {
 
+    private static final Font TITLE_FONT = new Font("Arial", Font.BOLD, 28);
+    private static final Font MENU_FONT = new Font("Arial", Font.PLAIN, 18);
+    private static final Font SCORE_FONT = new Font("Arial", Font.BOLD, 16);
+    private static final Font PLAYER_FONT = new Font("Arial", Font.PLAIN, 12);
+    private static final Font BANNER_FONT = new Font("Arial", Font.BOLD, 40);
+
     private final Game game;
     private boolean automatic = true;
 
@@ -29,10 +35,12 @@ public class GameGui {
         StdDraw.clear(Color.BLACK);
 
         // Game title
+        StdDraw.setFont(TITLE_FONT);
         StdDraw.setPenColor(Color.YELLOW);
         StdDraw.text(game.getWidth()/2.0, game.getHeight()/2.0 + 4, "PACMAN GAME");
 
         // Instructions for mode selection
+        StdDraw.setFont(MENU_FONT);
         StdDraw.setPenColor(Color.WHITE);
         StdDraw.text(game.getWidth()/2.0, game.getHeight()/2.0 + 1, "Press A - Automatic");
         StdDraw.text(game.getWidth()/2.0, game.getHeight()/2.0 - 1, "Press M - Manual");
@@ -114,22 +122,23 @@ public class GameGui {
         }
 
         // Draw score
+        StdDraw.setFont(SCORE_FONT);
         StdDraw.setPenColor(Color.BLACK);
         StdDraw.textLeft(0, b[0].length + 0.5, "Score: " + game.getScore());
 
         // Draw player info
-        StdDraw.setFont(new Font("Arial", Font.PLAIN, 12)); // קטן יותר
+        StdDraw.setFont(PLAYER_FONT);
         StdDraw.setPenColor(Color.BLUE);
-        StdDraw.textLeft(0, b[0].length + 1, "Player: " + game.getPlayerId());
+        StdDraw.textLeft(0, b[0].length + 1.1, "Player: " + game.getPlayerId());
 
         // Draw end-game messages
         if(game.getStatus() == Game.DONE) {
-            StdDraw.setFont(new Font("Arial", Font.BOLD, 40));
+            StdDraw.setFont(BANNER_FONT);
             StdDraw.setPenColor(Color.YELLOW);
             StdDraw.text(game.getWidth()/2.0, game.getHeight()/2.0 + 1, "WINNER");
         }
         else if(game.getStatus() == Game.LOSE) {
-            StdDraw.setFont(new Font("Arial", Font.BOLD, 40));
+            StdDraw.setFont(BANNER_FONT);
             StdDraw.setPenColor(Color.RED);
             StdDraw.text(game.getWidth()/2.0, game.getHeight()/2.0 + 1, "GAME OVER");
         }
