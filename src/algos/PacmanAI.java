@@ -19,7 +19,7 @@ import java.util.Random;
  * escape nearby dangerous ghosts -> chase reachable eatable ghosts ->
  * collect nearby power pellets -> collect nearest regular pellet.
  */
-public class Ex3Algo implements PacManAlgo {
+public class PacmanAI implements PacManAlgo {
     private static final int CODE = 0;
     private static final int BLUE = Game.getIntColor(Color.BLUE, CODE);
     private static final int PINK = Game.getIntColor(Color.PINK, CODE);
@@ -38,7 +38,7 @@ public class Ex3Algo implements PacManAlgo {
     /**
      * Constructs a new automatic Pac-Man algorithm.
      */
-    public Ex3Algo() {
+    public PacmanAI() {
     }
 
     /**

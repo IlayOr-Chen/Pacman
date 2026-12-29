@@ -1,47 +1,50 @@
 package algos;
 
-import main.Ex3Main_3;
+import main.PacmanMain;
 import server.PacManAlgo;
 import server.PacmanGame;
 
+/**
+ * Keyboard-driven manual controller for Pac-Man using W, A, S, D keys.
+ */
 public class ManualAlgo implements PacManAlgo {
 
     /**
      * Default constructor.
      */
-    public ManualAlgo() {;}
-
-    /**
-     * Returns a short description of this algorithm.
-     *
-     * @return a String describing the manual control algorithm
-     */
-    @Override
-    public String getInfo() {
-        return "This is a manual algorithm for manual controlling the PacMan using w,s,x,d (up,left,down,right).";
+    public ManualAlgo() {
     }
 
     /**
-     * Determines the next move of the Pac-Man based on user keyboard input.
+     * Returns a short description of this controller.
+     *
+     * @return description string for manual WASD controls
+     */
+    @Override
+    public String getInfo() {
+        return "Manual keyboard controller using W (up), A (left), S (down), D (right).";
+    }
+
+    /**
+     * Determines the next move of Pac-Man based on the latest keyboard input.
      *
      * @param game the current Pac-Man game instance
-     * @return an integer representing the movement direction.
+     * @return an integer representing the movement direction, or {@link PacmanGame#ERR} if no key was pressed
      */
     @Override
     public int move(PacmanGame game) {
         int ans = PacmanGame.ERR;
 
-        // Read the last keyboard command
-        Character cmd = Ex3Main_3.getCMD();
+        Character cmd = PacmanMain.getCMD();
         if (cmd != null) {
-            if (cmd == 'w') {ans = PacmanGame.UP;}
-            if (cmd == 's') {ans = PacmanGame.DOWN;}
-            if (cmd == 'a') {ans = PacmanGame.LEFT;}
-            if (cmd == 'd') {ans = PacmanGame.RIGHT;}
+            char key = Character.toLowerCase(cmd);
+            if (key == 'w') ans = PacmanGame.UP;
+            else if (key == 's') ans = PacmanGame.DOWN;
+            else if (key == 'a') ans = PacmanGame.LEFT;
+            else if (key == 'd') ans = PacmanGame.RIGHT;
 
-            // Clear the command after it was processed
-            Ex3Main_3.clearCMD();
+            PacmanMain.clearCMD();
         }
-        return  ans;
+        return ans;
     }
 }

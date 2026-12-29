@@ -42,13 +42,10 @@ public class Index2D implements Pixel2D {
     }
     @Override
     public boolean equals(Object t) {
-        boolean ans = false;
-       /////// you do NOT need to add your code below ///////
-        if(t instanceof Pixel2D) {
+        if (t instanceof Pixel2D) {
             Pixel2D p = (Pixel2D) t;
-            ans = (this.distance2D(p)==0);
+            return this.distance2D(p) == 0;
         }
-       ///////////////////////////////////
-        return ans;
+        return false;
     }
 }

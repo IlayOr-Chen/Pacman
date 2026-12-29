@@ -3,10 +3,7 @@ package tests;
 import org.junit.jupiter.api.Test;
 import utils.Index2D;
 
-import java.awt.geom.Point2D;
-
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class Index2DTest {
 

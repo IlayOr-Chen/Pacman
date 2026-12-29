@@ -4,9 +4,8 @@ import java.util.LinkedList;
 import java.util.Queue;
 
 /**
- * This class represents a 2D map as a "screen" or a raster matrix or maze over integers.
- * @author boaz.benmoshe
- *
+ * Represents a 2D integer grid map supporting flood fill, cyclic wrap-around,
+ * BFS distance mapping, and shortest-path search.
  */
 public class Map implements Map2D {
 	private int[][] _map;
