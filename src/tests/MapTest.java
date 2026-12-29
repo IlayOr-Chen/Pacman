@@ -2,16 +2,15 @@ package tests;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
 import utils.Index2D;
 import utils.Map;
 import utils.Map2D;
 import utils.Pixel2D;
 
-import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.*;
+
 /**
- * Intro2CS, 2026A, this is a very
+ * Unit tests for {@link utils.Map}.
  */
 class MapTest {
     /**
@@ -150,6 +149,21 @@ class MapTest {
         Pixel2D[] path = map.shortestPath(new Index2D(0,0), new Index2D(2,2), -1);
         assertEquals(new Index2D(0,0), path[0]);
         assertEquals(new Index2D(2,2), path[path.length-1]);
+    }
+
+    /**
+     * Tests shortestPath returns null when destination is blocked/unreachable.
+     */
+    @Test
+    void testShortestPathUnreachableReturnsNull() {
+        int[][] walled = {
+                {0, 1, 0},
+                {1, 1, 0},
+                {0, 0, 0}
+        };
+        Map2D map = new Map(walled);
+        map.setCyclic(false);
+        assertNull(map.shortestPath(new Index2D(0, 0), new Index2D(2, 2), 1));
     }
 
     /**
