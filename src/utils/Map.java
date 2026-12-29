@@ -181,14 +181,14 @@ public class Map implements Map2D {
         _map[p.getX()][p.getY()] = v;
     }
 
-    @Override
     /**
      * Fills the connected component of the given pixel with a new color.
-     * @param p starting pixel
+     * @param xy starting pixel
      * @param new_v new color value
      * @return number of pixels that were filled
-     * @throws RuntimeException if p is null or outside the map when cyclic is false
+     * @throws RuntimeException if xy is null or outside the map when cyclic is false
      */
+    @Override
     public int fill(Pixel2D xy, int new_v) {
         final int CLOSEST_NODES_NUM = 4, X_INDEX = 0, Y_INDEX = 1;
         if(xy == null) throw new RuntimeException("start pixel cannot be null");
@@ -247,15 +247,15 @@ public class Map implements Map2D {
         return count;
     }
 
-    @Override
     /**
      * Computes the shortest path between two pixels avoiding obstacles.
      * @param p1 starting pixel
      * @param p2 destination pixel
      * @param obsColor obstacle color
-     * @return array of pixels representing the shortest path
-     * @throws RuntimeException if p1 or p2 is null or  no valid path exists
+     * @return array of pixels representing the shortest path, or null if no valid path exists
+     * @throws RuntimeException if p1 or p2 is null, or outside the map when non-cyclic
      */
+    @Override
     public Pixel2D[] shortestPath(Pixel2D p1, Pixel2D p2, int obsColor) {
         final int CLOSEST_NODES_NUM = 4, X_INDEX = 0, Y_INDEX = 1;
 
@@ -277,9 +277,9 @@ public class Map implements Map2D {
         // get the destination pixel color
         int endColor = allDistanceMap.getPixel(p2);
 
-        // check if the given destination pixel is obstacle
-        if(endColor == -1)
-            throw new RuntimeException("destination pixel is obstacle pixel");
+        // Return null if the destination pixel is unreachable or an obstacle
+        if (endColor == -1)
+            return null;
 
         Pixel2D[] ans = new Pixel2D[endColor + 1];
 
@@ -332,8 +332,8 @@ public class Map implements Map2D {
     }
 
     /**
-     *
-     * @return
+     * Returns whether this map treats edges as cyclic (wrap-around).
+     * @return true if cyclic mode is enabled, false otherwise
      */
 	@Override
 	public boolean isCyclic() {
@@ -341,8 +341,8 @@ public class Map implements Map2D {
 	}
 
     /**
-     *
-     * @param cy the value of the cyclic flag.
+     * Sets whether this map treats edges as cyclic (wrap-around).
+     * @param cy the value of the cyclic flag
      */
 	@Override
 	public void setCyclic(boolean cy) {

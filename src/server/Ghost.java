@@ -2,9 +2,12 @@ package server;
 
 import utils.Index2D;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class Ghost implements GhostCL {
+    private static final Random RANDOM = new Random();
     private int type;
     private Index2D pos;
     private boolean eatable;
@@ -54,21 +57,23 @@ public class Ghost implements GhostCL {
     }
 
     /**
-     * Moves the ghost randomly to an adjacent free cell.
+     * Moves the ghost randomly to a valid adjacent free cell.
      *
      * @param map the current game map
      */
     public void moveRandom(GameMap map) {
-        int[] dirs = {Game.UP,Game.LEFT,Game.DOWN,Game.RIGHT};
-        Random r = new Random();
+        int[] dirs = {Game.UP, Game.LEFT, Game.DOWN, Game.RIGHT};
+        List<Index2D> candidates = new ArrayList<>(4);
 
-        for (int i = 0; i < dirs.length; i++) {
-            int d = dirs[r.nextInt(dirs.length)];
+        for (int d : dirs) {
             Index2D nextPixel = map.step(pos, d);
-            if(map.isFree(nextPixel)) {
-                pos = nextPixel;
-                break;
+            if (map.isFree(nextPixel)) {
+                candidates.add(nextPixel);
             }
+        }
+
+        if (!candidates.isEmpty()) {
+            pos = candidates.get(RANDOM.nextInt(candidates.size()));
         }
     }
 

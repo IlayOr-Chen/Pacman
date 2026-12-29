@@ -54,11 +54,12 @@ public class Ex3Main_3 {
         // Start background music
         Sound.playLoop("resources/pacman_sound.wav");
 
-        // Main game loop - runs until the game is finished
-        while(game.getStatus()!= PacmanGame.DONE) {
+        // Main game loop - runs while the game is actively playing (exits on DONE or LOSE)
+        while (game.getStatus() == PacmanGame.PLAY) {
             // Read keyboard input only in manual mode
-            if(!gui.isAutomatic() && StdDraw.hasNextKeyTyped())
+            if (!gui.isAutomatic() && StdDraw.hasNextKeyTyped()) {
                 _cmd = StdDraw.nextKeyTyped();
+            }
 
             // Ask the algorithm for the next move
             int dir = man.move(game);
@@ -68,14 +69,16 @@ public class Ex3Main_3 {
 
             // Redraw the game board
             gui.drawMap();
-            StdDraw.pause(60);
+            StdDraw.pause(GameInfo.DT);
         }
 
         // Stop background music when the game ends
         Sound.stop();
 
-        // End the game and print results
-        game.end(-1);
+        // Mark game ended if still in PLAY state
+        if (game.getStatus() == PacmanGame.PLAY) {
+            game.end(-1);
+        }
     }
 
     /**
