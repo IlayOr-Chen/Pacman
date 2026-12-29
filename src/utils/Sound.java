@@ -7,32 +7,30 @@ public class Sound {
     private static Clip clip;
 
     /**
-     * Plays a sound file in an infinite loop.
-     * The sound file must be located in the project's resources directory.
+     * Plays a WAV sound file in a continuous loop.
      *
-     * @param path relative path to the sound file
-     * @throws RuntimeException if the sound file cannot be loaded or played
+     * @param path relative or absolute path to the sound file
      */
     public static void playLoop(String path) {
-        try {
-            // Load the audio file from the classpath (resources folder)
-            AudioInputStream audio = AudioSystem.getAudioInputStream(new File(path));
-            // Create a clip for playing the sound
+        stop();
+        try (AudioInputStream audio = AudioSystem.getAudioInputStream(new File(path))) {
             clip = AudioSystem.getClip();
             clip.open(audio);
-            // Play the sound continuously in a loop
             clip.loop(Clip.LOOP_CONTINUOUSLY);
         } catch (Exception e) {
-            System.out.println("Sound error");
+            System.err.println("Failed to play sound '" + path + "': " + e.getMessage());
         }
     }
 
     /**
-     * Stops the currently playing sound.
-     * If no sound is playing, this method does nothing.
+     * Stops and releases the currently playing sound clip, if any.
      */
     public static void stop() {
-        if (clip != null) clip.stop();
+        if (clip != null) {
+            clip.stop();
+            clip.close();
+            clip = null;
+        }
     }
 }
 
