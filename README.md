@@ -1,155 +1,88 @@
-# אלגוריתם פאקמן – Ex3Algo
+# Pac-Man Engine & Autonomous Agent
 
-מסמך זה מתאר את האלגוריתם של פאקמן. בכל צעד פאקמן בוחן את מצב הלוח, מזהה מהו המהלך החשוב ביותר באותו רגע, ובוחר את כיוון התנועה בהתאם.
+## Overview
 
-האלגוריתם מבוסס על חישובי מרחקים בעזרת BFS (`allDistance`) ועל מציאת מסלולים קצרים (`shortestPath`), כפי שמומשו במטלה הקודמת (Ex2).
+A standalone Java implementation of Pac-Man featuring a custom 2D grid engine, double-buffered graphical renderer, and a graph-search autonomous agent. The project supports both real-time manual play and autonomous navigation driven by Breadth-First Search (BFS) distance mapping on a cyclic grid. Originally developed as part of an undergraduate Computer Science course and maintained as a self-contained portfolio project.
 
----
+## Technical Architecture
 
-## הרעיון הכללי
-
-בכל צעד פאקמן יכול לנוע לאחד מארבעה כיוונים: למעלה, למטה, ימינה או שמאלה.  
-ההחלטה לאיזה כיוון לזוז מתקבלת לפי ארבעה מצבים, המוגדרים על פי צבעים בלוח:
-
-- **ורוד** – נקודות רגילות שצריך לאכול (המטרה הראשית)
-- **שחור** – מפלצת מסוכנת שצריך לברוח ממנה
-- **לבן** – מפלצת שאפשר לאכול
-- **ירוק** – נקודת כוח שהופכת את המפלצות לאכילות לזמן מוגבל
-
-האלגוריתם פועל לפי סדר עדיפויות ברור, כאשר הישרדות קודמת לכל.
->הערה: מצבי ירוק ולבן מבוצעים רק במקרים כאשר הם עדיפים על הורוד.
-
----
-
-## חישובים שמבוצעים בכל צעד
-
-בכל צעד האלגוריתם מבצע את הפעולות הבאות:
-
-1. קורא את מיקום פאקמן ואת מצב הלוח הנוכחי.
-2. מחשב מפת מרחקים באמצעות:
-allDistance(pacmanPosition, BLUE)
-במפת המרחקים כל תא מכיל את מספר הצעדים המינימלי הנדרש כדי להגיע אליו ממיקום פאקמן, מבלי לעבור דרך קירות (BLUE).  
-תאים שלא ניתן להגיע אליהם מקבלים ערך ‎-1.
-
----
-
-## מצב 1 – שחור (בריחה ממפלצת)
-
-### מתי נכנסים למצב זה?
-- קיימת מפלצת שחורה (שאינה אכילה).
-- המרחק שלה מפאקמן קטן מ־8 משבצות.
-
-### מה פאקמן עושה?
-- בוחר כיוון תנועה שמגדיל את המרחק בינו לבין המפלצת השחורה הקרובה ביותר.
-
-זהו המצב בעל העדיפות הגבוהה ביותר, והוא מבטל כל מצב אחר.
-
----
-
-## מצב 2 – ורוד (אכילת נקודות רגילות)
-
-### מתי נכנסים למצב זה?
-- אין סכנה מיידית ממפלצות שחורות.
-
-### מה פאקמן עושה?
-- מאתר את הנקודה הוורודה הקרובה ביותר.
-- מחשב מסלול קצר אליה.
-- מתקדם צעד אחד לאורך המסלול.
-
-### המטרה:
-לאכול את כל הנקודות הוורודות ולסיים את המשחק.
-
----
-
-## מצב 3 – ירוק (נקודת כוח)
-
-### מתי נכנסים למצב זה?
-- קיימת נקודה ירוקה על המפה
-- בדרך לנקודה ורודה
-- .
-- רק אם הירוק לא פעיל - אכלתי כבר ירוק והמפלצות כבר לבנות
-- וגם אם הירוק קרוב מספיק - פחות מ־4 צעדים.
-
-### מה פאקמן עושה?
-- מתקדם לעבר הנקודה הירוקה הקרובה ביותר לפי מפת המרחקים.
-- זז צעד אחד לכיוון הנקודה.
-
-### המטרה:
-להפוך מפלצות מסוכנות למפלצות אכילות ולאפשר תנועה בטוחה יותר על הלוח
-הירוק משמש בעיקר להגנה ולתנועה בטוחה.
-
----
-
-## מצב 4 – לבן (אכילת מפלצת)
-
-### מתי נכנסים למצב זה?
-- פאקמן אכל נקודה ירוקה, וכל המפלצות לבנות.
-- קיימת מפלצת לבנה שניתן לאכול.
-- הזמן שנותר למפלצת להיות אכילה מספיק כדי שפאקמן יוכל להגיע אליה
-- הפאקמן ינסה לאכול לבן רק אם הוא מספיק קרוב (לפי מפת המרחקים והזמן שנותר למפלצת להיות אכילה).
-
-### מה פאקמן עושה?
-- מחשב מסלול קצר ביותר אל המפלצת הלבנה.
-- מתקדם צעד אחד לאורך המסלול.
-
-### המטרה:
-להוריד מפלצות מהלוח לזמן קצר.  
-אכילת מפלצות לבנות אינה מטרה בפני עצמה, אלא פעולה משנית בלבד.
-
----
-
-## סדר עדיפויות בין המצבים
-
-1. שחור – בריחה ממפלצת (חובה תמיד)  
-2. לבן – אכילת מפלצת (רק אם אפשר להספיק לאכול אותה לפני שתפסיק להיות אכילה)
-3. ירוק – נקודת כוח (רק אם כדאי יותר מוורוד, לדוגמה קרוב יותר או מסוכן יותר)  
-4. ורוד – אכילת נקודות רגילות (המטרה הראשית, ברירת מחדל)  
-
-------
-
-## Pseudo-code – קבלת החלטת תנועה
+The codebase separates game state management, rendering, grid algorithms, and player control behind clean interfaces (`PacmanGame`, `PacManAlgo`, `GhostCL`, `Map2D`, `Pixel2D`).
 
 ```text
-Input: pacmanPos, ghosts[], map
-
-1. Compute distance map from pacman:
-   dists = allDistance(pacmanPos, BLUE)
-
-2. Mode 1 – Escape from black ghosts (highest priority)
-   closestBlack = find closest non-eatable ghost within 8 steps
-   if closestBlack exists:
-       dir = move in the direction that increases distance from closestBlack
-       return dir
-
-3. Mode 2 – Eat white ghosts (if any)
-   closestWhite = find closest eatable ghost (white)
-   if closestWhite exists and distance <= remaining eatable time and distance <= 4:
-       path = shortestPath(pacmanPos, closestWhite, BLUE)
-       return next step along path
-
-4. Mode 3 – Move to green power dot (if useful)
-   closestGreen = find closest green dot
-   if closestGreen exists and distance <= 4 steps and greenPower not active:
-       path = shortestPath(pacmanPos, closestGreen, BLUE)
-       return next step along path
-
-5. Mode 4 – Eat pink points (default)
-   closestPink = find closest pink dot
-   if closestPink exists:
-       path = shortestPath(pacmanPos, closestPink, BLUE)
-       return next step along path
-
-6. If no move is possible:
-   return random legal direction
+Pacman/
+├── src/
+│   ├── main/        # Entry point and game loop orchestration
+│   ├── server/      # Game state, 21x23 board, ghosts, GUI (StdDraw), core interfaces
+│   ├── algos/       # Autonomous BFS-based agent and keyboard-driven manual controller
+│   ├── utils/       # 2D coordinate primitives, cyclic/non-cyclic BFS map, WAV audio player
+│   └── tests/       # JUnit 5 unit tests for grid, engine, ghost, and audio components
+├── resources/       # Tile/character sprites and looping WAV audio
+└── LICENSE
 ```
 
+### Core Components
 
-## מקרי קצה
+- **Game Engine (`server`)**: `Game` manages the `21x23` grid (`GameMap`), Pac-Man and four `Ghost` instances, scoring (`+1` pellet, `+5` power pellet, `+10` eatable ghost), 7-second timed vulnerability windows, and win/loss state transitions. `GameGui` renders the board, entities, and HUD onto a double-buffered `620x620` `StdDraw` canvas.
+- **Spatial & Graph Utilities (`utils`)**: `Map` (`Map2D`) provides deep-copied grid operations, cyclic coordinate wrapping via modulo normalization, connected-component flood fill (`fill`), single-source BFS distance fields (`allDistance`), and obstacle-avoiding path reconstruction (`shortestPath`).
+- **Decision Layer (`algos`)**: Player control is injected via `PacManAlgo#move(PacmanGame)`, allowing seamless switching between the autonomous BFS agent and `ManualAlgo` at startup.
 
-- אובייקט שלא ניתן להגיע אליו (מרחק ‎-1) – מתעלמים ממנו.
-- כאשר קיימות מספר מפלצות שחורות – מתייחסים רק לקרובה ביותר.
-- אם אין כיוון שמגדיל מרחק במצב שחור – נבחר כיוון חוקי כלשהו.
-- אם `shortestPath` מחזיר `null` – עוברים למצב הבא לפי סדר העדיפויות.
-- אם אין נקודות ורודות על המפה – מנסים להגיע לנקודה ירוקה או מבצעים תנועה חוקית.
+## Key Features & Challenges Solved
 
----
+- **Cyclic Grid Pathfinding**: Standard grid BFS fails across wrap-around tunnels. `Map` normalizes neighbor coordinates modulo board dimensions when cyclic mode is active, enabling seamless shortest-path and distance-field computation across opposing edges.
+- **Priority-Based Autonomous Decision Policy**: At each decision step, the autonomous agent computes a BFS distance field from Pac-Man's position and evaluates actions in strict priority order:
+  1. **Threat Avoidance**: Detects non-eatable ghosts within proximity and selects the legal step maximizing post-move BFS distance from the nearest threat.
+  2. **Opportunistic Ghost Capture**: Pursues eatable (white) ghosts when reachable within the remaining vulnerability timer.
+  3. **Power Pellet Acquisition**: Diverts to nearby power pellets when ghosts are not currently vulnerable.
+  4. **Pellet Collection**: Follows the shortest obstacle-free path to the nearest remaining pink pellet.
+- **Decoupled Engine & Controllers**: By routing both AI and manual input through `PacManAlgo`, game rules, rendering, and decision strategies remain independent and testable.
+- **Zero External Runtime Dependencies**: Built strictly on the Java Standard Library (`java.awt`, `javax.swing`, `javax.sound.sampled`) and an embedded Princeton `StdDraw` renderer.
+
+## Tech Stack & Requirements
+
+- **Language**: Java (JDK 17 or newer recommended; verified on OpenJDK 25)
+- **Graphics**: Java AWT / Swing via Princeton `StdDraw`
+- **Audio**: `javax.sound.sampled` (`Clip` looping WAV playback)
+- **Testing**: JUnit 5 (`org.junit.jupiter`)
+
+## How to Run
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/IlayOr-Chen/Pacman.git
+cd Pacman
+```
+
+### 2. Compile and Launch
+
+Run from the repository root so sprite and audio assets in `resources/` resolve correctly.
+
+**Windows (PowerShell):**
+
+```powershell
+mkdir out -Force | Out-Null
+$sources = Get-ChildItem -Path src -Recurse -Filter *.java | Where-Object { $_.DirectoryName -notlike "*\tests*" } | ForEach-Object { $_.FullName }
+javac -d out $sources
+java -cp out main.Ex3Main_3
+```
+
+**Linux / macOS (Bash):**
+
+```bash
+mkdir -p out
+javac -d out $(find src -name "*.java" ! -path "src/tests/*")
+java -cp out main.Ex3Main_3
+```
+
+### 3. Controls
+
+- **Start Screen**: Press `A` for Automatic mode or `M` for Manual mode.
+- **Manual Movement**: `W` (Up), `A` (Left), `S` (Down), `D` (Right).
+
+### 4. Running Unit Tests
+
+Unit tests under `src/tests/` use JUnit 5 (`junit-jupiter`). Open the project in an IDE with JUnit 5 configured (IntelliJ IDEA, Eclipse, or VS Code with Extension Pack for Java) and run the `tests` package, or execute them via `junit-platform-console-standalone`.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
