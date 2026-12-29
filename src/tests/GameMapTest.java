@@ -98,6 +98,20 @@ public class GameMapTest {
     }
 
     /**
+     * Test step when cyclic mode is disabled
+     */
+    @Test
+    void testStepNonCyclic() {
+        map.setCyclic(false);
+        assertFalse(map.isCyclic());
+        Index2D origin = new Index2D(0, 0);
+        Index2D steppedLeft = map.step(origin, Game.LEFT);
+        assertEquals(new Index2D(-1, 0), steppedLeft);
+        assertFalse(map.isInside(steppedLeft));
+        assertFalse(map.isFree(steppedLeft));
+    }
+
+    /**
      * Test getBoard
      */
     @Test

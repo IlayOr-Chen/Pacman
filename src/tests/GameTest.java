@@ -50,7 +50,7 @@ public class GameTest {
      */
     @Test
     void testMove() {
-        // נתחיל את המשחק כדי שמצב PLAY יאפשר תזוזה
+        // Start the game so PLAY status allows movement
         game.play();
         int initScore = game.getScore();
 
@@ -81,6 +81,49 @@ public class GameTest {
         game.move(0);
         // the game should be ended
         assertEquals(Game.DONE, game.getStatus());
+    }
+
+    /**
+     * Test that cyclic mode flag is stored and propagated.
+     */
+    @Test
+    void testCyclicFlagPropagation() {
+        game.init("player1", true);
+        assertTrue(game.isCyclic());
+        game.init("player1", false);
+        assertFalse(game.isCyclic());
+    }
+
+    /**
+     * Test that eating an eatable ghost increases score and respawns the ghost on a free tile.
+     */
+    @Test
+    void testGhostRespawnOnFreeTile() {
+        game.play();
+        Index2D pacPos = game.getPacman();
+        var ghost = game.getGhosts()[0];
+        ghost.reset(pacPos);
+        ghost.setEatable(System.currentTimeMillis() + 5000);
+
+        int scoreBefore = game.getScore();
+        game.move(Game.STAY);
+
+        assertTrue(game.getScore() >= scoreBefore + 10);
+        assertFalse(ghost.isEatable());
+        int[][] board = game.getGame(0);
+        Index2D respawned = ghost.getPos2D();
+        assertNotEquals(1, board[respawned.getX()][respawned.getY()], "Respawned ghost must not be inside a wall");
+    }
+
+    /**
+     * Test that colliding with a non-eatable ghost transitions the game to LOSE.
+     */
+    @Test
+    void testCollisionWithDangerousGhostLosesGame() {
+        game.play();
+        game.getGhosts()[0].reset(game.getPacman());
+        game.move(Game.STAY);
+        assertEquals(Game.LOSE, game.getStatus());
     }
 
 }

@@ -15,10 +15,7 @@ package utils;
  * 2. the pixel to the right of (getWidth()-1,i) is (0,i).
  * 3. the pixel above (j,getHeight()-1) is (j,0).
  * 4. the pixel below (j,0) is (j,getHeight()-1).
- * Where 0<=i<getWidth(), 0<=j<getWidth().
- *
- * @author boaz.ben-moshe
- * Do NOT change this interface!!
+ * Where {@code 0 <= i < getHeight()} and {@code 0 <= j < getWidth()}.
  */
 public interface Map2D {
 	/**
